@@ -503,15 +503,17 @@ const DashboardHome: React.FC = () => {
     // 📅 CAJA DE INFORMACIÓN
     doc.setFillColor(245, 247, 250);
     doc.setDrawColor(200);
-    doc.roundedRect(pageWidth - 75, 28, 60, 22, 3, 3, "FD");
+    doc.roundedRect(pageWidth - 80, 26, 66, 26, 3, 3, "FD");
 
     doc.setFontSize(9);
     doc.setFont("helvetica", "bold");
-    doc.text("INFORMACIÓN", pageWidth - 45, 34, { align: "center" });
+    doc.text("INFORMACIÓN", pageWidth - 47, 32, { align: "center" });
 
+    doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
-    doc.text(`Filtro: ${filtroNombre}`, pageWidth - 70, 40);
-    doc.text(`Fecha: ${moment().format("DD/MM/YYYY")}`, pageWidth - 70, 45);
+    doc.text(`Filtro: ${filtroNombre}`, pageWidth - 76, 37);
+    doc.text(`Generado: ${name || "Usuario"}`, pageWidth - 76, 42);
+    doc.text(`Fecha: ${moment().format("DD/MM/YYYY")}`, pageWidth - 76, 47);
 
     // Línea separadora
     doc.setDrawColor(41, 128, 185);
@@ -592,18 +594,35 @@ const DashboardHome: React.FC = () => {
       { align: "right" }
     );
 
-    // 📄 PIE DE PÁGINA
+    // Firma
+    if (finalY > pageHeight - 35) {
+      doc.addPage();
+      finalY = 20;
+    }
+    doc.setDrawColor(150);
+    doc.setLineWidth(0.4);
+    doc.line(pageWidth - 85, finalY + 22, pageWidth - 20, finalY + 22);
+    doc.setFontSize(8.5);
+    doc.setFont("helvetica", "bold");
+    doc.text("Firma Elaborado por / Farmacia", pageWidth - 52.5, finalY + 26, { align: "center" });
     doc.setFontSize(8);
-    doc.setTextColor(120);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Aclaración: ${name || "Usuario del Sistema"}`, pageWidth - 52.5, finalY + 30, { align: "center" });
 
-    doc.text("Sistema de Gestion Farmaceutica", 14, pageHeight - 10);
-
-    doc.text(
-      `Generado: ${new Date().toLocaleString()}`,
-      pageWidth - 14,
-      pageHeight - 10,
-      { align: "right" }
-    );
+    // 📄 PIE DE PÁGINA
+    const totalPagesPdf = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPagesPdf; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(120);
+      doc.text(
+        `Generado por: ${name || "Usuario del Sistema"}  |  Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+        14,
+        pageHeight - 6
+      );
+      doc.text(`Página ${i} de ${totalPagesPdf}`, pageWidth - 14, pageHeight - 6, { align: "right" });
+    }
 
     const fechaStr = moment().format("YYYY-MM-DD");
     doc.save(`reporte_vencimientos_${filtroVencimiento}_${fechaStr}.pdf`);
@@ -707,15 +726,17 @@ const DashboardHome: React.FC = () => {
     // 📅 CAJA DE INFORMACIÓN
     doc.setFillColor(245, 247, 250);
     doc.setDrawColor(200);
-    doc.roundedRect(pageWidth - 75, 28, 60, 22, 3, 3, "FD");
+    doc.roundedRect(pageWidth - 80, 26, 66, 26, 3, 3, "FD");
 
     doc.setFontSize(9);
     doc.setFont("helvetica", "bold");
-    doc.text("INFORMACIÓN", pageWidth - 45, 34, { align: "center" });
+    doc.text("INFORMACIÓN", pageWidth - 47, 32, { align: "center" });
 
+    doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
-    doc.text(`Alerta: Bajo Stock`, pageWidth - 70, 40);
-    doc.text(`Fecha: ${moment().format("DD/MM/YYYY")}`, pageWidth - 70, 45);
+    doc.text(`Alerta: Bajo Stock`, pageWidth - 76, 37);
+    doc.text(`Generado: ${name || "Usuario"}`, pageWidth - 76, 42);
+    doc.text(`Fecha: ${moment().format("DD/MM/YYYY")}`, pageWidth - 76, 47);
 
     // Línea separadora
     doc.setDrawColor(41, 128, 185);
@@ -796,16 +817,35 @@ const DashboardHome: React.FC = () => {
       { align: "right" }
     );
 
-    // 📄 PIE DE PÁGINA
+    // Firma
+    if (finalY > pageHeight - 35) {
+      doc.addPage();
+      finalY = 20;
+    }
+    doc.setDrawColor(150);
+    doc.setLineWidth(0.4);
+    doc.line(pageWidth - 85, finalY + 22, pageWidth - 20, finalY + 22);
+    doc.setFontSize(8.5);
+    doc.setFont("helvetica", "bold");
+    doc.text("Firma Elaborado por / Farmacia", pageWidth - 52.5, finalY + 26, { align: "center" });
     doc.setFontSize(8);
-    doc.setTextColor(120);
-    doc.text("Sistema de Gestion Farmaceutica", 14, pageHeight - 10);
-    doc.text(
-      `Generado: ${new Date().toLocaleString()}`,
-      pageWidth - 14,
-      pageHeight - 10,
-      { align: "right" }
-    );
+    doc.setFont("helvetica", "normal");
+    doc.text(`Aclaración: ${name || "Usuario del Sistema"}`, pageWidth - 52.5, finalY + 30, { align: "center" });
+
+    // 📄 PIE DE PÁGINA
+    const totalPagesPdf = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPagesPdf; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(120);
+      doc.text(
+        `Generado por: ${name || "Usuario del Sistema"}  |  Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+        14,
+        pageHeight - 6
+      );
+      doc.text(`Página ${i} de ${totalPagesPdf}`, pageWidth - 14, pageHeight - 6, { align: "right" });
+    }
 
     const fechaPdf = moment().format("YYYY-MM-DD");
     doc.save(`reporte_stock_minimo_${fechaPdf}.pdf`);
@@ -870,15 +910,17 @@ const DashboardHome: React.FC = () => {
     // 📅 CAJA DE INFORMACIÓN
     doc.setFillColor(245, 247, 250);
     doc.setDrawColor(200);
-    doc.roundedRect(pageWidth - 75, 28, 60, 22, 3, 3, "FD");
+    doc.roundedRect(pageWidth - 80, 26, 66, 26, 3, 3, "FD");
 
     doc.setFontSize(9);
     doc.setFont("helvetica", "bold");
-    doc.text("INFORMACIÓN", pageWidth - 45, 34, { align: "center" });
+    doc.text("INFORMACIÓN", pageWidth - 47, 32, { align: "center" });
 
+    doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
-    doc.text(`Ranking: Top Ventas`, pageWidth - 70, 40);
-    doc.text(`Fecha: ${moment().format("DD/MM/YYYY")}`, pageWidth - 70, 45);
+    doc.text(`Ranking: Top Ventas`, pageWidth - 76, 37);
+    doc.text(`Generado: ${name || "Usuario"}`, pageWidth - 76, 42);
+    doc.text(`Fecha: ${moment().format("DD/MM/YYYY")}`, pageWidth - 76, 47);
 
     // Línea separadora
     doc.setDrawColor(41, 128, 185);
@@ -955,16 +997,35 @@ const DashboardHome: React.FC = () => {
       { align: "right" }
     );
 
-    // 📄 PIE DE PÁGINA
+    // Firma
+    if (finalY > pageHeight - 35) {
+      doc.addPage();
+      finalY = 20;
+    }
+    doc.setDrawColor(150);
+    doc.setLineWidth(0.4);
+    doc.line(pageWidth - 85, finalY + 22, pageWidth - 20, finalY + 22);
+    doc.setFontSize(8.5);
+    doc.setFont("helvetica", "bold");
+    doc.text("Firma Elaborado por / Farmacia", pageWidth - 52.5, finalY + 26, { align: "center" });
     doc.setFontSize(8);
-    doc.setTextColor(120);
-    doc.text("Sistema de Gestion Farmaceutica", 14, pageHeight - 10);
-    doc.text(
-      `Generado: ${new Date().toLocaleString()}`,
-      pageWidth - 14,
-      pageHeight - 10,
-      { align: "right" }
-    );
+    doc.setFont("helvetica", "normal");
+    doc.text(`Aclaración: ${name || "Usuario del Sistema"}`, pageWidth - 52.5, finalY + 30, { align: "center" });
+
+    // 📄 PIE DE PÁGINA
+    const totalPagesPdf = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPagesPdf; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(120);
+      doc.text(
+        `Generado por: ${name || "Usuario del Sistema"}  |  Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+        14,
+        pageHeight - 6
+      );
+      doc.text(`Página ${i} de ${totalPagesPdf}`, pageWidth - 14, pageHeight - 6, { align: "right" });
+    }
 
     const fechaPdf = moment().format("YYYY-MM-DD");
     doc.save(`reporte_mas_vendidos_${fechaPdf}.pdf`);

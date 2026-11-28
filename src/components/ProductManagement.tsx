@@ -783,6 +783,7 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectEle
       return;
     }
 
+    const usuarioLogueado = localStorage.getItem("userName") || "Usuario del Sistema";
     const doc = new jsPDF("landscape");
     const pageWidth = doc.internal.pageSize.width;
     const pageHeight = doc.internal.pageSize.height;
@@ -865,16 +866,17 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectEle
     // 📅 CAJA DE INFORMACIÓN
     doc.setFillColor(245, 247, 250);
     doc.setDrawColor(200);
-    doc.roundedRect(pageWidth - 95, 26, 81, 20, 3, 3, "FD");
+    doc.roundedRect(pageWidth - 95, 24, 81, 23, 3, 3, "FD");
 
     doc.setFontSize(8);
     doc.setFont("helvetica", "bold");
-    doc.text("INFORMACIÓN DEL REPORTE", pageWidth - 54, 31, { align: "center" });
+    doc.text("INFORMACIÓN DEL REPORTE", pageWidth - 54, 29, { align: "center" });
 
     doc.setFont("helvetica", "normal");
-    const filtroCortado = filtroNombre.length > 32 ? filtroNombre.substring(0, 29) + "..." : filtroNombre;
-    doc.text(`Filtro: ${filtroCortado}`, pageWidth - 90, 37);
-    doc.text(`Fecha: ${moment().format("DD/MM/YYYY")}`, pageWidth - 90, 42);
+    const filtroCortado = filtroNombre.length > 30 ? filtroNombre.substring(0, 27) + "..." : filtroNombre;
+    doc.text(`Filtro: ${filtroCortado}`, pageWidth - 90, 34);
+    doc.text(`Generado por: ${usuarioLogueado}`, pageWidth - 90, 39);
+    doc.text(`Emisión: ${moment().format("DD/MM/YYYY HH:mm")}`, pageWidth - 90, 44);
 
     // Línea separadora
     doc.setDrawColor(41, 128, 185);
@@ -973,11 +975,35 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectEle
     doc.text(`TOTAL PRODUCTOS: ${filteredProductos.length}`, pageWidth - 135, finalY + 4);
     doc.text(`MONTO INVERTIDO: ${montoInvertido.toFixed(2)} Bs`, pageWidth - 18, finalY + 4, { align: "right" });
 
-    // 📄 PIE DE PÁGINA
+    // Firma
+    if (finalY > pageHeight - 35) {
+      doc.addPage();
+      finalY = 15;
+    }
+    doc.setDrawColor(150);
+    doc.setLineWidth(0.4);
+    doc.line(pageWidth - 95, finalY + 20, pageWidth - 25, finalY + 20);
+    doc.setFontSize(8.5);
+    doc.setFont("helvetica", "bold");
+    doc.text("Firma Elaborado por / Farmacia", pageWidth - 60, finalY + 24, { align: "center" });
     doc.setFontSize(8);
-    doc.setTextColor(120);
-    doc.text("Sistema de Gestion Farmaceutica", 14, pageHeight - 8);
-    doc.text(`Generado: ${new Date().toLocaleString()}`, pageWidth - 14, pageHeight - 8, { align: "right" });
+    doc.setFont("helvetica", "normal");
+    doc.text(`Aclaración: ${usuarioLogueado}`, pageWidth - 60, finalY + 28, { align: "center" });
+
+    // Pie de página en todas las páginas
+    const totalPagesPdf = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPagesPdf; i++) {
+      doc.setPage(i);
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(120);
+      doc.text(
+        `Generado por: ${usuarioLogueado}  |  Emisión: ${moment().format("DD/MM/YYYY HH:mm")}`,
+        14,
+        pageHeight - 6
+      );
+      doc.text(`Página ${i} de ${totalPagesPdf}`, pageWidth - 14, pageHeight - 6, { align: "right" });
+    }
 
     const fecha = moment().format("YYYY-MM-DD");
     const sufijo = filterVencidos ? "_vencidos" : filterProximosVencer ? "_proximos_a_vencer" : "";

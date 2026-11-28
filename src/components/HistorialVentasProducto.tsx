@@ -188,6 +188,7 @@ const HistorialVentasProducto: React.FC = () => {
   // --- EXPORTAR A PDF ---
   const generarPDF = () => {
     try {
+      const usuarioLogueado = localStorage.getItem("userName") || "Usuario del Sistema";
       const doc = new jsPDF({
         orientation: "landscape",
         unit: "mm",
@@ -231,7 +232,7 @@ const HistorialVentasProducto: React.FC = () => {
       // Caja Información
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(203, 213, 225);
-      doc.roundedRect(pageWidth - 85, 22, 71, 20, 2, 2, "FD");
+      doc.roundedRect(pageWidth - 95, 21, 81, 23, 2, 2, "FD");
 
       const seguroFiltradoTexto =
         idSeguro === ""
@@ -242,15 +243,16 @@ const HistorialVentasProducto: React.FC = () => {
 
       doc.setFontSize(8);
       doc.setFont("helvetica", "bold");
-      doc.text("INFORMACIÓN DE FILTROS", pageWidth - 50, 27, { align: "center" });
+      doc.text("INFORMACIÓN DEL REPORTE", pageWidth - 54, 25, { align: "center" });
       doc.setFont("helvetica", "normal");
-      doc.text(`Período: ${fechaIni} al ${fechaFin}`, pageWidth - 82, 32);
-      doc.text(`Filtro Seguro: ${seguroFiltradoTexto}`, pageWidth - 82, 36);
-      doc.text(`Generado: ${new Date().toLocaleString()}`, pageWidth - 82, 40);
+      doc.text(`Período: ${fechaIni} al ${fechaFin}`, pageWidth - 92, 30);
+      doc.text(`Filtro Seguro: ${seguroFiltradoTexto}`, pageWidth - 92, 34);
+      doc.text(`Generado por: ${usuarioLogueado}`, pageWidth - 92, 38);
+      doc.text(`Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, pageWidth - 92, 42);
 
       doc.setDrawColor(30, 64, 175);
       doc.setLineWidth(0.4);
-      doc.line(14, 45, pageWidth - 14, 45);
+      doc.line(14, 46, pageWidth - 14, 46);
 
       // Tabla Formateada con desglose por producto
       const tableRows: any[] = [];
@@ -326,7 +328,7 @@ const HistorialVentasProducto: React.FC = () => {
 
       // Total General al pie
       let finalY = doc.lastAutoTable.finalY + 8;
-      if (finalY > pageHeight - 25) {
+      if (finalY > pageHeight - 45) {
         doc.addPage();
         finalY = 20;
       }
@@ -347,6 +349,37 @@ const HistorialVentasProducto: React.FC = () => {
         pageWidth - 105,
         finalY + 8
       );
+
+      // Firma de Elaboración / Responsable
+      doc.setDrawColor(150);
+      doc.setLineWidth(0.4);
+      doc.line(pageWidth - 95, finalY + 28, pageWidth - 25, finalY + 28);
+      doc.setFontSize(8.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("Firma Elaborado por / Farmacia", pageWidth - 60, finalY + 32, { align: "center" });
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Aclaración: ${usuarioLogueado}`, pageWidth - 60, finalY + 36, { align: "center" });
+
+      // Pie de página en todas las páginas
+      const totalPagesPdf = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPagesPdf; i++) {
+        doc.setPage(i);
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(120);
+        doc.text(
+          `Generado por: ${usuarioLogueado}  |  Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+          14,
+          pageHeight - 6
+        );
+        doc.text(
+          `Página ${i} de ${totalPagesPdf}`,
+          pageWidth - 14,
+          pageHeight - 6,
+          { align: "right" }
+        );
+      }
 
       doc.save(`reporte_ventas_producto_${fechaIni}_${fechaFin}.pdf`);
     } catch (err) {

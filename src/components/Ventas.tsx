@@ -780,7 +780,7 @@ const hoy = new Date().toISOString().split("T")[0];
 
           // VENDEDOR
           doc.setFontSize(8);
-          doc.text(`Vendedor: ${name}`, margin, yPos);
+          doc.text(`Vendedor / Atendido por: ${name || localStorage.getItem("userName") || "Cajero"}`, margin, yPos);
           yPos += 6;
 
           doc.line(margin, yPos + 1, pageWidth - margin, yPos + 1);

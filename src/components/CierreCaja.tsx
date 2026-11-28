@@ -265,6 +265,13 @@ const CierreCaja: React.FC = () => {
     if (!data) return;
 
     try {
+      const usuarioLogueado = localStorage.getItem("userName") || "Usuario del Sistema";
+      const cajeroSeleccionado = usuarios.find((u) => u.id.toString() === idUsuario);
+      const nombreCajero = cajeroSeleccionado
+        ? cajeroSeleccionado.nombre
+        : "Todos los cajeros (General)";
+      const esCajeroEspecifico = !!cajeroSeleccionado;
+
       const doc = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -282,11 +289,14 @@ const CierreCaja: React.FC = () => {
         doc.addImage(logo, "PNG", 14, 3, 18, 10);
       } catch (e) {}
 
-      // Título exactamente como en el documento
-      doc.setFontSize(13);
+      // Título en la barra superior
+      doc.setFontSize(11.5);
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
-      doc.text("INFORME DE VENTAS, CAPITAL Y UTILIDADES", pageWidth / 2, 11, {
+      const tituloHeader = esCajeroEspecifico
+        ? `INFORME DE CIERRE DE CAJA - ${cajeroSeleccionado.nombre.toUpperCase()}`
+        : "INFORME DE CIERRE DE CAJA - TODOS LOS CAJEROS";
+      doc.text(tituloHeader, pageWidth / 2, 11, {
         align: "center",
       });
 
@@ -295,30 +305,57 @@ const CierreCaja: React.FC = () => {
       // Subtítulo
       doc.setFontSize(11);
       doc.setFont("helvetica", "bold");
-      doc.text("ÁREA DE FARMACIA", pageWidth / 2, 23, { align: "center" });
+      doc.text("ÁREA DE FARMACIA", pageWidth / 2, 22, { align: "center" });
 
-      // Periodo
-      doc.setFontSize(9.5);
+      // Cajero y Periodo a la izquierda
+      doc.setFontSize(8.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("Cajero / Responsable:", 14, 29);
       doc.setFont("helvetica", "normal");
       doc.text(
-        `Periodo: ${data.fechaInicio || fechaIni} al ${data.fechaFin || fechaFin}`,
-        14,
-        30
+        esCajeroEspecifico
+          ? `${cajeroSeleccionado.nombre} (${cajeroSeleccionado.usuarioNombre || "Cajero"})`
+          : "Todos los cajeros (Cierre General Consolidado)",
+        50,
+        29
       );
 
-      // Farmacia datos a la derecha
+      doc.setFont("helvetica", "bold");
+      doc.text("Periodo:", 14, 34);
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        `${data.fechaInicio || fechaIni} al ${data.fechaFin || fechaFin}`,
+        30,
+        34
+      );
+
+      // Farmacia y Generador a la derecha
       const farmaciaInfo = configuracion[0];
+      doc.setFontSize(8);
       if (farmaciaInfo) {
-        doc.setFontSize(8);
         doc.text(
           `${farmaciaInfo.nombre} | Tel: ${farmaciaInfo.telefono}`,
           pageWidth - 14,
-          30,
+          29,
           { align: "right" }
         );
       }
+      doc.setFont("helvetica", "bold");
+      doc.text(
+        `Generado por: ${usuarioLogueado}`,
+        pageWidth - 14,
+        34,
+        { align: "right" }
+      );
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        `Fecha de emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+        pageWidth - 14,
+        38,
+        { align: "right" }
+      );
 
-      let currentY = 34;
+      let currentY = 42;
 
       // ==========================================
       // 1. RESUMEN GENERAL
@@ -512,7 +549,11 @@ const CierreCaja: React.FC = () => {
       doc.setFontSize(8.2);
       doc.setFont("helvetica", "normal");
 
-      const p1 = `Durante el periodo informado, Farmacia registró ${resumenGeneral.cantidadVentas} ventas. Las ventas netas alcanzaron Bs ${resumenGeneral.totalVentasNetas.toFixed(2)} y el sistema reportó una utilidad bruta estimada de Bs ${resumenGeneral.utilidadEstimada.toFixed(2)} sobre un capital invertido de Bs ${resumenGeneral.totalCapital.toFixed(2)}.`;
+      const sujetoCajero = esCajeroEspecifico
+        ? `el arqueo y cierre de caja correspondiente a ${cajeroSeleccionado.nombre}`
+        : "el arqueo general consolidado de todos los cajeros";
+
+      const p1 = `Durante el periodo informado del ${data.fechaInicio || fechaIni} al ${data.fechaFin || fechaFin}, ${sujetoCajero} registró ${resumenGeneral.cantidadVentas} ventas. Las ventas netas alcanzaron Bs ${resumenGeneral.totalVentasNetas.toFixed(2)} y el sistema reportó una utilidad bruta estimada de Bs ${resumenGeneral.utilidadEstimada.toFixed(2)} sobre un capital invertido de Bs ${resumenGeneral.totalCapital.toFixed(2)}.`;
       const lp1 = doc.splitTextToSize(p1, pageWidth - 28);
       doc.text(lp1, 14, currentY);
       currentY += lp1.length * 3.8 + 2;
@@ -522,12 +563,12 @@ const CierreCaja: React.FC = () => {
       doc.text(lp2, 14, currentY);
       currentY += lp2.length * 3.8 + 2;
 
-      const p3 = `Observación: En métodos de pago se registra Efectivo por Bs ${totalEfectivo.toFixed(2)}, QR por Bs ${totalQR.toFixed(2)}${totalCreditoConvenio > 0 ? ` y Crédito Convenio por Bs ${totalCreditoConvenio.toFixed(2)}` : ""}. Se recomienda verificar cómo se está reflejando el cobro de convenios para mantener el arqueo al día.`;
+      const p3 = `Observación de liquidación: Se registra Efectivo en caja por Bs ${totalEfectivo.toFixed(2)}, transferencias QR por Bs ${totalQR.toFixed(2)}${totalCreditoConvenio > 0 ? ` y Crédito Convenio por Bs ${totalCreditoConvenio.toFixed(2)}` : ""}. Se recomienda verificar los comprobantes físicos y arqueo diario conciliado. Informe emitido por ${usuarioLogueado}.`;
       const lp3 = doc.splitTextToSize(p3, pageWidth - 28);
       doc.text(lp3, 14, currentY);
       currentY += lp3.length * 3.8 + 8;
 
-      if (currentY > pageHeight - 35) {
+      if (currentY > pageHeight - 45) {
         doc.addPage();
         currentY = 25;
       }
@@ -535,28 +576,42 @@ const CierreCaja: React.FC = () => {
       // Firmas
       doc.setDrawColor(150);
       doc.setLineWidth(0.4);
-      doc.line(30, currentY + 12, 85, currentY + 12);
-      doc.line(pageWidth - 85, currentY + 12, pageWidth - 30, currentY + 12);
+      doc.line(25, currentY + 12, 90, currentY + 12);
+      doc.line(pageWidth - 90, currentY + 12, pageWidth - 25, currentY + 12);
 
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "bold");
       doc.text(
-        "Firma Elaborado por / Farmacia",
+        "Firma Elaborado / Responsable",
         57.5,
         currentY + 16,
         { align: "center" }
       );
       doc.text(
-        "Firma Revisado / Administración",
+        esCajeroEspecifico ? `Firma Cajero(a): ${cajeroSeleccionado.nombre}` : "Firma Revisado / Administración",
         pageWidth - 57.5,
         currentY + 16,
         { align: "center" }
       );
 
-      doc.setFontSize(7.5);
+      doc.setFontSize(8);
       doc.setFont("helvetica", "normal");
-      doc.text("Aclaración:", 30, currentY + 21);
-      doc.text("Aclaración:", pageWidth - 85, currentY + 21);
+      doc.text(`Aclaración: ${usuarioLogueado}`, 25, currentY + 21);
+      doc.text(
+        esCajeroEspecifico ? `Aclaración: ${cajeroSeleccionado.nombre}` : "Aclaración: ________________________",
+        pageWidth - 90,
+        currentY + 21
+      );
+
+      doc.setFontSize(7);
+      doc.setTextColor(110);
+      doc.text(`Generado por: ${usuarioLogueado}`, 25, currentY + 25);
+      doc.text(
+        esCajeroEspecifico ? `Cierre individual de: ${cajeroSeleccionado.nombre}` : "Arqueo general de todos los cajeros",
+        pageWidth - 90,
+        currentY + 25
+      );
+      doc.setTextColor(0);
 
       // ANEXO EN SEGUNDA PÁGINA: DETALLE DE VENTAS CONCILIADAS
       if (data.ventas && data.ventas.length > 0) {
@@ -568,7 +623,7 @@ const CierreCaja: React.FC = () => {
         doc.setTextColor(255, 255, 255);
         doc.setFont("helvetica", "bold");
         doc.text(
-          "ANEXO: VENTAS CONCILIADAS DE LA JORNADA",
+          `ANEXO: VENTAS CONCILIADAS - ${esCajeroEspecifico ? cajeroSeleccionado.nombre.toUpperCase() : "TODOS LOS CAJEROS"}`,
           pageWidth / 2,
           9.5,
           { align: "center" }
@@ -608,8 +663,31 @@ const CierreCaja: React.FC = () => {
         });
       }
 
+      // Numeración de páginas y pie de página en todo el documento
+      const totalPagesPdf = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPagesPdf; i++) {
+        doc.setPage(i);
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(120);
+        doc.text(
+          `Generado por: ${usuarioLogueado}  |  Cajero: ${nombreCajero}  |  Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+          14,
+          pageHeight - 6
+        );
+        doc.text(
+          `Página ${i} de ${totalPagesPdf}`,
+          pageWidth - 14,
+          pageHeight - 6,
+          { align: "right" }
+        );
+      }
+
+      const safeCajero = esCajeroEspecifico
+        ? cajeroSeleccionado.nombre.replace(/\s+/g, "_")
+        : "Todos_Los_Cajeros";
       doc.save(
-        `informe_cierre_caja_${data.fechaInicio || fechaIni}_${data.fechaFin || fechaFin}.pdf`
+        `cierre_caja_${safeCajero}_${data.fechaInicio || fechaIni}_${data.fechaFin || fechaFin}.pdf`
       );
     } catch (err) {
       console.error("Error al exportar PDF de cierre de caja:", err);

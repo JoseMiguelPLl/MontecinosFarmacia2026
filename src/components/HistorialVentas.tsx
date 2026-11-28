@@ -208,12 +208,24 @@ function HistorialVentas() {
     doc.text("TOTAL:", pageWidth - 80, finalY + 18);
     doc.text(`${selectedVenta?.total.toFixed(2)} Bs`, pageWidth - 25, finalY + 18, { align: 'right' });
 
+    const usuarioLogueado = localStorage.getItem("userName") || "Usuario del Sistema";
+
+    // Firma
+    doc.setDrawColor(150);
+    doc.setLineWidth(0.4);
+    doc.line(pageWidth - 80, finalY + 38, pageWidth - 14, finalY + 38);
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "bold");
+    doc.text("Firma / Elaborado por", pageWidth - 47, finalY + 42, { align: 'center' });
+    doc.setFont("helvetica", "normal");
+    doc.text(`Aclaración: ${usuarioLogueado}`, pageWidth - 47, finalY + 46, { align: 'center' });
+
     // Pie de página
     doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(128, 128, 128);
-    doc.text("Esta proforma es válida por 7 días.", 14, pageHeight - 20);
-    doc.text(`Generado el ${new Date().toLocaleString()}`, pageWidth - 14, pageHeight - 20, { align: 'right' });
+    doc.text("Esta proforma es válida por 7 días.", 14, pageHeight - 15);
+    doc.text(`Generado por: ${usuarioLogueado}  |  ${new Date().toLocaleString()}`, pageWidth - 14, pageHeight - 15, { align: 'right' });
 
     // Guardar el PDF
     doc.save("proforma_venta.pdf");

@@ -268,7 +268,8 @@ const generarPDF = () => {
     yPos += 8;
 
     // VENDEDOR
-    doc.text(`Vendedor: ${name}`, margin, yPos);
+    const usuarioLogueadoTicket = localStorage.getItem("userName") || name || "Usuario";
+    doc.text(`Vendedor / Atendido por: ${usuarioLogueadoTicket}`, margin, yPos);
 
     yPos += 6;
 
@@ -363,6 +364,7 @@ const generarPDF = () => {
 
   const generarPDFReporteClientes = () => {
     try {
+      const usuarioLogueado = localStorage.getItem("userName") || "Usuario del Sistema";
       const doc = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -410,7 +412,7 @@ const generarPDF = () => {
       // Caja Información
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(203, 213, 225);
-      doc.roundedRect(pageWidth - 85, 22, 71, 20, 2, 2, "FD");
+      doc.roundedRect(pageWidth - 92, 21, 78, 23, 2, 2, "FD");
 
       const seguroFiltradoTexto =
         filterSeguro === ""
@@ -422,21 +424,22 @@ const generarPDF = () => {
 
       doc.setFontSize(8);
       doc.setFont("helvetica", "bold");
-      doc.text("INFORMACIÓN DE FILTROS", pageWidth - 50, 27, {
+      doc.text("INFORMACIÓN DE FILTROS", pageWidth - 53, 25, {
         align: "center",
       });
       doc.setFont("helvetica", "normal");
       doc.text(
         `Período: ${fechaIni || "Todos"} al ${fechaFin || "Todos"}`,
-        pageWidth - 82,
-        32
+        pageWidth - 89,
+        30
       );
-      doc.text(`Filtro Seguro: ${seguroFiltradoTexto}`, pageWidth - 82, 36);
-      doc.text(`Total Registros: ${filteredVentas.length}`, pageWidth - 82, 40);
+      doc.text(`Filtro Seguro: ${seguroFiltradoTexto}`, pageWidth - 89, 34);
+      doc.text(`Generado por: ${usuarioLogueado}`, pageWidth - 89, 38);
+      doc.text(`Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, pageWidth - 89, 42);
 
       doc.setDrawColor(30, 64, 175);
       doc.setLineWidth(0.4);
-      doc.line(14, 45, pageWidth - 14, 45);
+      doc.line(14, 46, pageWidth - 14, 46);
 
       const tableRows = filteredVentas.map((v, idx) => {
         const cliente = usuario.find((u) => u.id === v.idcliente);
@@ -476,7 +479,7 @@ const generarPDF = () => {
       });
 
       let finalY = doc.lastAutoTable.finalY + 10;
-      if (finalY > pageHeight - 20) {
+      if (finalY > pageHeight - 45) {
         doc.addPage();
         finalY = 20;
       }
@@ -490,6 +493,32 @@ const generarPDF = () => {
         pageWidth - 82,
         finalY + 4
       );
+
+      // Firma Elaborado / Responsable
+      doc.setDrawColor(150);
+      doc.setLineWidth(0.4);
+      doc.line(pageWidth - 85, finalY + 26, pageWidth - 20, finalY + 26);
+      doc.setFontSize(8.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("Firma Elaborado por / Farmacia", pageWidth - 52.5, finalY + 30, { align: "center" });
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Aclaración: ${usuarioLogueado}`, pageWidth - 52.5, finalY + 34, { align: "center" });
+
+      // Pie de página en todas las páginas
+      const totalPagesPdf = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPagesPdf; i++) {
+        doc.setPage(i);
+        doc.setFontSize(7.5);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(120);
+        doc.text(
+          `Generado por: ${usuarioLogueado}  |  Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+          14,
+          pageHeight - 6
+        );
+        doc.text(`Página ${i} de ${totalPagesPdf}`, pageWidth - 14, pageHeight - 6, { align: "right" });
+      }
 
       doc.save(
         `reporte_ventas_cliente_${fechaIni || "todas"}_${fechaFin || "todas"}.pdf`

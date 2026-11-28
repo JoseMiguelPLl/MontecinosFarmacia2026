@@ -84,7 +84,7 @@ function HistorialVentasOrden() {
   const totalGeneral = ventas.reduce((sum, v) => sum + v.totalVenta, 0);
 
 const generarPDF = () => {
-
+  const usuarioLogueado = localStorage.getItem("userName") || "Usuario del Sistema";
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
@@ -124,16 +124,18 @@ const generarPDF = () => {
   doc.setFillColor(245,247,250);
   doc.setDrawColor(200);
 
-  doc.roundedRect(pageWidth-75,28,60,25,3,3,"FD");
+  doc.roundedRect(pageWidth-85,26,71,28,3,3,"FD");
 
   doc.setFontSize(9);
   doc.setFont("helvetica","bold");
-  doc.text("INFORMACION",pageWidth-45,34,{align:"center"});
+  doc.text("INFORMACION",pageWidth-50,32,{align:"center"});
 
+  doc.setFontSize(8);
   doc.setFont("helvetica","normal");
-  doc.text(`Desde: ${fechaIni}`,pageWidth-70,40);
-  doc.text(`Hasta: ${fechaFin}`,pageWidth-70,45);
-  doc.text(`Pago: ${tipoPago || "Todos"}`,pageWidth-70,50);
+  doc.text(`Desde: ${fechaIni}`,pageWidth-80,38);
+  doc.text(`Hasta: ${fechaFin}`,pageWidth-80,43);
+  doc.text(`Pago: ${tipoPago || "Todos"}`,pageWidth-80,48);
+  doc.text(`Generado por: ${usuarioLogueado}`,pageWidth-80,53);
 
   // Línea separadora
   doc.setDrawColor(41,128,185);
@@ -226,7 +228,7 @@ const generarPDF = () => {
   let finalY = doc.lastAutoTable.finalY + 12;
 
   // 👇 control si ya no hay espacio
-  if (finalY > pageHeight - 30) {
+  if (finalY > pageHeight - 45) {
     doc.addPage();
     finalY = 20;
   }
@@ -241,22 +243,31 @@ const generarPDF = () => {
   doc.setFont("helvetica","normal");
   doc.text(`${totalGeneral.toFixed(2)} Bs`,pageWidth-20,finalY+4,{align:"right"});
 
-  // 📄 PIE DE PAGINA
+  // Firma
+  doc.setDrawColor(150);
+  doc.setLineWidth(0.4);
+  doc.line(pageWidth - 85, finalY + 28, pageWidth - 20, finalY + 28);
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "bold");
+  doc.text("Firma Elaborado por / Farmacia", pageWidth - 52.5, finalY + 32, { align: "center" });
   doc.setFontSize(8);
-  doc.setTextColor(120);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Aclaración: ${usuarioLogueado}`, pageWidth - 52.5, finalY + 36, { align: "center" });
 
-  doc.text(
-    "Sistema de Gestion Farmaceutica",
-    14,
-    pageHeight-10
-  );
-
-  doc.text(
-    `Generado: ${new Date().toLocaleString()}`,
-    pageWidth-14,
-    pageHeight-10,
-    {align:"right"}
-  );
+  // Pie de página en todas las páginas
+  const totalPagesPdf = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPagesPdf; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7.5);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(120);
+    doc.text(
+      `Generado por: ${usuarioLogueado}  |  Emisión: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+      14,
+      pageHeight - 6
+    );
+    doc.text(`Página ${i} de ${totalPagesPdf}`, pageWidth - 14, pageHeight - 6, { align: "right" });
+  }
 
   doc.save(`ventas_${fechaIni || "todas"}_${fechaFin || "todas"}.pdf`);
 
