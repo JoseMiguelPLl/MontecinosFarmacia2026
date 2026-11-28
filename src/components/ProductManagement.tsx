@@ -139,6 +139,10 @@ const ProductManagement: React.FC = () => {
   const [filterVencidos, setFilterVencidos] = useState<boolean>(false);
   const [filterProximosVencer, setFilterProximosVencer] = useState<boolean>(false);
 
+  // --- Estados para clonar / copiar producto ---
+  const [modalClonar, setModalClonar] = useState<boolean>(false);
+  const [searchClonar, setSearchClonar] = useState<string>("");
+
   // --- Estados para creación rápida (Tipo, Laboratorio, Presentación, Proveedor) ---
   const [quickModal, setQuickModal] = useState<QuickModalType>(null);
   const [quickTipoName, setQuickTipoName] = useState("");
@@ -236,7 +240,50 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectEle
   // Manejar edición de producto
   const handleEdit = (product: Product) => {
     setEditProducto(product);
-    setFormData(product);
+    const vencimientoFormatted = product.vencimiento
+      ? product.vencimiento.includes("T")
+        ? product.vencimiento.split("T")[0]
+        : product.vencimiento.substring(0, 10)
+      : "";
+    setFormData({
+      ...product,
+      vencimiento: vencimientoFormatted,
+    });
+    window.scrollTo({ top: 120, behavior: "smooth" });
+  };
+
+  // Manejar clonar / copiar datos de un producto al formulario para nuevo registro
+  const handleClonarProducto = (product: Product) => {
+    setEditProducto(null); // Asegura que esté en modo crear/registrar producto nuevo, no editar
+    const vencimientoFormatted = product.vencimiento
+      ? product.vencimiento.includes("T")
+        ? product.vencimiento.split("T")[0]
+        : product.vencimiento.substring(0, 10)
+      : "";
+
+    setFormData({
+      codigo: product.codigo || "",
+      nombre: product.nombre || "",
+      descripcion: product.descripcion || "",
+      precio: product.precio || 0,
+      stock: product.stock || 0,
+      concentracion: product.concentracion || 0,
+      casilla: product.casilla || 0,
+      vencimiento: vencimientoFormatted,
+      idpresentacion: product.idpresentacion || 0,
+      idlaboratorio: product.idlaboratorio || 0,
+      idtipo: product.idtipo || 0,
+      idproveedor: product.idproveedor || 0,
+      precio_compra: product.precio_compra || 0,
+      lote: product.lote || "",
+      nombre_generico: product.nombre_generico || "",
+    });
+
+    window.scrollTo({ top: 120, behavior: "smooth" });
+    showModal(
+      "success",
+      `Datos de "${product.nombre}" copiados al formulario. Edite los campos que requiera y presione Registrar Producto.`
+    );
   };
 
   // Manejar eliminación de producto
@@ -1205,13 +1252,153 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectEle
         </div>
       )}
 
+      {/* Modal para Buscar y Copiar Datos de Producto Existente */}
+      {modalClonar && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-6 animate-in fade-in zoom-in-95 max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center mb-4 pb-3 border-b">
+              <div className="flex items-center gap-2">
+                <div className="p-2 bg-emerald-100 rounded-lg text-emerald-700">
+                  <Plus size={20} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    Copiar Datos de Producto
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    Seleccione un producto para precargar todos sus datos en el formulario de registro.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalClonar(false);
+                  setSearchClonar("");
+                }}
+                className="text-gray-400 hover:text-gray-600 p-1"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Input de Búsqueda */}
+            <div className="relative mb-4">
+              <Search
+                size={18}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="text"
+                placeholder="Buscar por nombre comercial, genérico o código..."
+                value={searchClonar}
+                onChange={(e) => setSearchClonar(e.target.value)}
+                autoFocus
+                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm"
+              />
+            </div>
+
+            {/* Lista de productos para clonar */}
+            <div className="flex-1 overflow-y-auto space-y-2 max-h-[50vh] pr-1">
+              {(() => {
+                const term = searchClonar.toLowerCase().trim();
+                const matched = products.filter((p) =>
+                  !term
+                    ? true
+                    : p.nombre?.toLowerCase().includes(term) ||
+                      p.nombre_generico?.toLowerCase().includes(term) ||
+                      p.codigo?.toLowerCase().includes(term)
+                );
+
+                if (matched.length === 0) {
+                  return (
+                    <div className="text-center py-8 text-gray-500 text-sm">
+                      No se encontraron productos coincidentes.
+                    </div>
+                  );
+                }
+
+                return matched.slice(0, 50).map((prod) => (
+                  <div
+                    key={prod.id}
+                    className="flex items-center justify-between p-3 border rounded-lg hover:border-emerald-400 hover:bg-emerald-50/40 transition group"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-gray-900 text-sm">
+                          {prod.nombre}
+                        </span>
+                        {prod.nombre_generico && prod.nombre_generico !== "S/D" && (
+                          <span className="text-xs text-gray-500 italic">
+                            ({prod.nombre_generico})
+                          </span>
+                        )}
+                        <span className="text-[11px] bg-gray-100 text-gray-700 px-2 py-0.5 rounded font-mono">
+                          Cód: {prod.codigo || "S/D"}
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-500 mt-0.5 flex gap-3">
+                        <span>P. Compra: Bs {Number(prod.precio_compra || 0).toFixed(2)}</span>
+                        <span>P. Venta: Bs {Number(prod.precio || 0).toFixed(2)}</span>
+                        <span>Lote: {prod.lote || "S/D"}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleClonarProducto(prod);
+                        setModalClonar(false);
+                        setSearchClonar("");
+                      }}
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1 shadow-sm transition"
+                    >
+                      <Plus size={14} /> Copiar Datos
+                    </button>
+                  </div>
+                ));
+              })()}
+            </div>
+
+            <div className="mt-4 pt-3 border-t flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setModalClonar(false);
+                  setSearchClonar("");
+                }}
+                className="px-4 py-2 text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="p-4 flex-1 overflow-auto">
         <div className="flex flex-col items-center justify-center bg-blue text-white -mr-6 -ml-6 -mt-8 mb-7">
           <h2 className="text-3xl font-bold py-8">Productos</h2>
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Gestión de Productos</CardTitle>
+        <Card id="form-producto">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div className="flex items-center gap-3">
+              <CardTitle>
+                {editProducto ? "Editar Producto" : "Registrar Producto"}
+              </CardTitle>
+              {!editProducto && formData.nombre && (
+                <span className="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-full border border-emerald-300">
+                  Copiando datos de: {formData.nombre}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setModalClonar(true)}
+              className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium shadow-sm transition cursor-pointer"
+              title="Buscar un producto existente y copiar sus datos al formulario"
+            >
+              <Plus size={14} /> Copiar desde producto existente
+            </button>
           </CardHeader>
           <CardContent>
             {alert.show && (
@@ -1880,8 +2067,8 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectEle
                         Fecha Reg.
                       </th>
                       <th
-                        style={{ background: "blue" }}
-                        className="px-2 py-2 text-center w-[8%]"
+                        style={{ backgroundColor: "#2563eb", color: "#ffffff", minWidth: "95px" }}
+                        className="px-2 py-2 text-center w-[9%]"
                       >
                         Acciones
                       </th>
@@ -2046,15 +2233,28 @@ const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectEle
 
                             <td className="px-2 py-1.5 flex gap-1 justify-center items-center">
                               <button
+                                type="button"
+                                style={{ background: "#059669" }}
+                                className="p-1 rounded text-white hover:scale-110 transition-transform bg-emerald-600 hover:bg-emerald-700 shadow-sm cursor-pointer"
+                                onClick={() => handleClonarProducto(product)}
+                                title="Copiar datos de este producto al formulario (Duplicar)"
+                              >
+                                <Plus size={14} />
+                              </button>
+                              <button
+                                type="button"
                                 style={{ background: "blue" }}
-                                className="p-1 rounded text-white hover:scale-110 transition-transform"
+                                className="p-1 rounded text-white hover:scale-110 transition-transform cursor-pointer"
                                 onClick={() => handleEdit(product)}
+                                title="Editar producto"
                               >
                                 <Edit2 size={14} />
                               </button>
                               <button
-                                className="p-1 rounded text-white bg-red hover:scale-110 transition-transform"
+                                type="button"
+                                className="p-1 rounded text-white bg-red hover:scale-110 transition-transform cursor-pointer"
                                 onClick={() => handleEliminar(product.id)}
+                                title="Eliminar producto"
                               >
                                 <Trash2 size={14} />
                               </button>

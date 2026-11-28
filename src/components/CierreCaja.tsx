@@ -809,66 +809,43 @@ const CierreCaja: React.FC = () => {
         <>
           {/* Tarjetas Principales de Arqueo y Fondos */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Venta Neta Total */}
-            <div className="bg-white p-5 rounded-xl border-l-4 border-blue-600 shadow-sm border border-gray-100">
+            {/* Dinero Físico en Caja */}
+            <div className="bg-white p-5 rounded-xl border-l-4 border-green-500 shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    Venta Neta Total
+                    Efectivo en Caja
+                  </p>
+                  <h3 className="text-2xl font-extrabold text-green-700 mt-1">
+                    Bs {totalEfectivo.toFixed(2)}
+                  </h3>
+                </div>
+                <div className="p-3 bg-green-50 rounded-xl text-green-600">
+                  <DollarSign size={24} />
+                </div>
+              </div>
+              <p className="text-[11px] text-gray-500 mt-2">
+                Dinero en billetes y monedas en custodia de caja.
+              </p>
+            </div>
+
+            {/* Dinero Digital (QR) */}
+            <div className="bg-white p-5 rounded-xl border-l-4 border-blue-500 shadow-sm border border-gray-100">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    Banco / Transferencias (QR)
                   </p>
                   <h3 className="text-2xl font-extrabold text-blue-700 mt-1">
-                    Bs {resumenGeneral.totalVentasNetas.toFixed(2)}
+                    Bs {totalQR.toFixed(2)}
                   </h3>
                 </div>
                 <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
-                  <Receipt size={24} />
+                  <QrCode size={24} />
                 </div>
               </div>
               <p className="text-[11px] text-gray-500 mt-2">
-                {resumenGeneral.cantidadVentas} ventas realizadas en el período.
-              </p>
-            </div>
-
-            {/* Capital / Costo de Mercadería */}
-            <div className="bg-white p-5 rounded-xl border-l-4 border-slate-600 shadow-sm border border-gray-100">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    Capital / Costo Productos
-                  </p>
-                  <h3 className="text-2xl font-extrabold text-slate-800 mt-1">
-                    Bs {resumenGeneral.totalCapital.toFixed(2)}
-                  </h3>
-                </div>
-                <div className="p-3 bg-slate-100 rounded-xl text-slate-700">
-                  <Package size={24} />
-                </div>
-              </div>
-              <p className="text-[11px] text-gray-500 mt-2">
-                Costo de adquisición de la mercadería vendida.
-              </p>
-            </div>
-
-            {/* Utilidad Bruta Estimada */}
-            <div className="bg-white p-5 rounded-xl border-l-4 border-emerald-500 shadow-sm border border-gray-100">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    Utilidad Bruta Estimada
-                  </p>
-                  <h3 className="text-2xl font-extrabold text-emerald-700 mt-1">
-                    Bs {resumenGeneral.utilidadEstimada.toFixed(2)}
-                  </h3>
-                </div>
-                <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600">
-                  <TrendingUp size={24} />
-                </div>
-              </div>
-              <p className="text-[11px] text-gray-500 mt-2">
-                Margen neto:{" "}
-                {resumenGeneral.totalCapital > 0
-                  ? `${((resumenGeneral.utilidadEstimada / resumenGeneral.totalCapital) * 100).toFixed(1)}% sobre capital`
-                  : "N/D"}
+                Acreditado directamente en cuenta bancaria.
               </p>
             </div>
 
@@ -888,20 +865,68 @@ const CierreCaja: React.FC = () => {
                 </div>
               </div>
               <p className="text-[11px] text-gray-500 mt-2">
-                Facturado a convenios pendiente de desembolso institucional.
+                Facturado a convenios pendiente de desembolso.
+              </p>
+            </div>
+
+            {/* Venta Neta Total */}
+            <div className="bg-white p-5 rounded-xl border-l-4 border-indigo-600 shadow-sm border border-gray-100">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    Total Venta Neta
+                  </p>
+                  <h3 className="text-2xl font-extrabold text-indigo-700 mt-1">
+                    Bs {resumenGeneral.totalVentasNetas.toFixed(2)}
+                  </h3>
+                </div>
+                <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600">
+                  <Receipt size={24} />
+                </div>
+              </div>
+              <p className="text-[11px] text-gray-500 mt-2">
+                {resumenGeneral.cantidadVentas} transacciones en el período.
               </p>
             </div>
           </div>
 
+          {/* Fila de Métricas Secundarias */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-white p-4 rounded-xl border border-gray-200 text-center shadow-sm">
+            <div className="border-r last:border-r-0">
+              <p className="text-xs text-gray-500">Tickets / Ventas</p>
+              <p className="text-lg font-bold text-gray-800">{resumenGeneral.cantidadVentas}</p>
+            </div>
+            <div className="border-r last:border-r-0">
+              <p className="text-xs text-gray-500">Productos Vendidos</p>
+              <p className="text-lg font-bold text-gray-800">
+                {data.totalProductosVendidos || data.ventas?.reduce((acc, v) => acc + (v.cantidadItems || 1), 0) || 0}
+              </p>
+            </div>
+            <div className="border-r last:border-r-0">
+              <p className="text-xs text-gray-500">Capital / Costo Mercadería</p>
+              <p className="text-lg font-bold text-slate-800">Bs {resumenGeneral.totalCapital.toFixed(2)}</p>
+            </div>
+            <div className="border-r last:border-r-0">
+              <p className="text-xs text-gray-500">Descuentos Otorgados</p>
+              <p className="text-lg font-bold text-red-600">
+                {resumenGeneral.totalDescuentos > 0 ? `-Bs ${resumenGeneral.totalDescuentos.toFixed(2)}` : "Bs 0.00"}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-500 font-semibold text-emerald-700">Utilidad Bruta Estimada</p>
+              <p className="text-lg font-extrabold text-emerald-700">Bs {resumenGeneral.utilidadEstimada.toFixed(2)}</p>
+            </div>
+          </div>
+
           {/* ========================================================= */}
-          {/* SECCIÓN 1: TABLA 1 (RESUMEN GENERAL) Y TABLA 2 (VENTAS POR ÁREA) */}
+          {/* FILA 1: DESGLOSE POR MÉTODO DE PAGO Y POR SEGURO/CONVENIO */}
           {/* ========================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Tabla 1: Resumen General */}
+            {/* Desglose por Método de Pago */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
               <h3 className="text-md font-bold text-gray-800 mb-3 flex items-center gap-2">
                 <Receipt className="text-blue-600" size={18} />
-                1. Resumen General de Ventas y Capital
+                Desglose por Método de Pago
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -911,69 +936,79 @@ const CierreCaja: React.FC = () => {
                         style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
                         className="py-2.5 px-3 text-left"
                       >
-                        Concepto
+                        Método de Pago
+                      </th>
+                      <th
+                        style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
+                        className="py-2.5 px-3 text-center"
+                      >
+                        Cantidad de Ventas
                       </th>
                       <th
                         style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
                         className="py-2.5 px-3 text-right"
                       >
-                        Importe (Bs)
+                        Total Recaudado
+                      </th>
+                      <th
+                        style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
+                        className="py-2.5 px-3 text-right"
+                      >
+                        % Participación
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    <tr className="hover:bg-gray-50">
-                      <td className="py-2.5 px-3 font-medium text-gray-700">
-                        Venta bruta
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-semibold text-gray-900">
-                        Bs {resumenGeneral.totalVentasBrutas.toFixed(2)}
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50">
-                      <td className="py-2.5 px-3 font-medium text-gray-700">
-                        Descuentos otorgados
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-semibold text-red-600">
-                        {resumenGeneral.totalDescuentos > 0
-                          ? `-Bs ${resumenGeneral.totalDescuentos.toFixed(2)}`
-                          : "Bs 0.00"}
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50 bg-blue-50/40">
-                      <td className="py-2.5 px-3 font-bold text-blue-900">
-                        Venta neta
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-blue-900 text-base">
-                        Bs {resumenGeneral.totalVentasNetas.toFixed(2)}
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50">
-                      <td className="py-2.5 px-3 font-medium text-gray-700">
-                        Capital / costo de productos vendidos
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-semibold text-slate-800">
-                        Bs {resumenGeneral.totalCapital.toFixed(2)}
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50 bg-emerald-50">
-                      <td className="py-2.5 px-3 font-extrabold text-emerald-800">
-                        UTILIDAD BRUTA ESTIMADA
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-extrabold text-emerald-700 text-base">
-                        Bs {resumenGeneral.utilidadEstimada.toFixed(2)}
-                      </td>
-                    </tr>
+                    {listaTiposPago.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-4 text-center text-gray-400">
+                          Sin transacciones registradas.
+                        </td>
+                      </tr>
+                    ) : (
+                      listaTiposPago.map((m, idx) => {
+                        const pct =
+                          resumenGeneral.totalVentasNetas > 0
+                            ? (
+                                (m.total / resumenGeneral.totalVentasNetas) *
+                                100
+                              ).toFixed(1)
+                            : "0.0";
+                        return (
+                          <tr key={idx} className="hover:bg-gray-50">
+                            <td className="py-2.5 px-3 font-semibold text-gray-800 flex items-center gap-2">
+                              {m.tipoPago?.toUpperCase().includes("EFECTIVO") ? (
+                                <DollarSign size={16} className="text-green-600" />
+                              ) : m.tipoPago?.toUpperCase().includes("QR") ? (
+                                <QrCode size={16} className="text-blue-600" />
+                              ) : (
+                                <Shield size={16} className="text-purple-600" />
+                              )}
+                              {m.tipoPago}
+                            </td>
+                            <td className="py-2.5 px-3 text-center text-gray-600">
+                              {m.cantidadVentas}
+                            </td>
+                            <td className="py-2.5 px-3 text-right font-bold text-gray-900">
+                              Bs {m.total.toFixed(2)}
+                            </td>
+                            <td className="py-2.5 px-3 text-right text-xs text-gray-500 font-medium">
+                              {pct}%
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Tabla 2: Desglose de Ventas por Área */}
+            {/* Desglose por Seguro / Convenio */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
               <h3 className="text-md font-bold text-gray-800 mb-3 flex items-center gap-2">
                 <PieChart className="text-blue-600" size={18} />
-                2. Desglose de Ventas por Área / Convenio
+                Desglose de Ventas por Área / Convenio
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -1087,15 +1122,15 @@ const CierreCaja: React.FC = () => {
           </div>
 
           {/* ========================================================= */}
-          {/* SECCIÓN 2: TABLA 3 (CONTROL DE CAPITAL Y GANANCIAS) Y TABLA 4 (CUENTAS POR COBRAR) */}
+          {/* FILA 2: CONTROL DE CAPITAL Y GANANCIAS POR ÁREA Y CUENTAS POR COBRAR */}
           {/* ========================================================= */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Tabla 3: Control de Capital y Ganancias por Área (Valores Exactos) */}
+            {/* Control de Capital y Ganancias por Área (Valores Exactos) */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-t-4 border-t-blue-600">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-md font-bold text-gray-800 flex items-center gap-2">
                   <TrendingUp className="text-blue-600" size={18} />
-                  3. Control de Capital y Ganancias por Área
+                  Control de Capital y Ganancias por Área
                 </h3>
                 <span className="text-[11px] bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold">
                   Valores Exactos
@@ -1170,7 +1205,7 @@ const CierreCaja: React.FC = () => {
                           Bs {resumenGeneral.totalCapital.toFixed(2)}
                         </td>
                         <td className="py-2.5 px-3 text-right text-emerald-700 text-base">
-                          Bs {resumenGeneral.utilidadEstimada.toFixed(2)}*
+                          Bs {resumenGeneral.utilidadEstimada.toFixed(2)}
                         </td>
                       </tr>
                     )}
@@ -1178,15 +1213,15 @@ const CierreCaja: React.FC = () => {
                 </table>
               </div>
               <p className="text-[11px] text-gray-500 mt-2 italic">
-                *Costo y ganancia calculados con base en el margen de costo de adquisición registrado en el sistema.
+                *Costo y ganancia calculados con base en el margen de adquisición registrado en el sistema.
               </p>
             </div>
 
-            {/* Tabla 4: Cuentas Pendientes de Cobro (Instituciones / Seguros) */}
+            {/* Cuentas Pendientes de Cobro (Instituciones / Seguros) */}
             <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-t-4 border-t-purple-600">
               <h3 className="text-md font-bold text-gray-800 mb-3 flex items-center gap-2">
                 <Shield className="text-purple-600" size={18} />
-                4. Cuentas Pendientes de Cobro (Instituciones / Seguros)
+                Cuentas Pendientes de Cobro (Instituciones / Seguros)
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -1277,12 +1312,12 @@ const CierreCaja: React.FC = () => {
           </div>
 
           {/* ========================================================= */}
-          {/* SECCIÓN 3: MÉTODOS DE PAGO */}
+          {/* FILA 3: RESUMEN GENERAL DE VENTAS Y CAPITAL */}
           {/* ========================================================= */}
           <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
             <h3 className="text-md font-bold text-gray-800 mb-3 flex items-center gap-2">
               <Receipt className="text-blue-600" size={18} />
-              Desglose de Liquidación por Métodos de Pago
+              Resumen General de Ventas y Capital
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -1292,144 +1327,65 @@ const CierreCaja: React.FC = () => {
                       style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
                       className="py-2.5 px-3 text-left"
                     >
-                      Método de Pago
-                    </th>
-                    <th
-                      style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
-                      className="py-2.5 px-3 text-center"
-                    >
-                      Cantidad de Ventas
+                      Concepto
                     </th>
                     <th
                       style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
                       className="py-2.5 px-3 text-right"
                     >
-                      Total Recaudado
-                    </th>
-                    <th
-                      style={{ backgroundColor: "#2563eb", color: "#ffffff" }}
-                      className="py-2.5 px-3 text-right"
-                    >
-                      % Participación
+                      Importe (Bs)
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {listaTiposPago.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-4 text-center text-gray-400">
-                        Sin transacciones registradas.
-                      </td>
-                    </tr>
-                  ) : (
-                    listaTiposPago.map((m, idx) => {
-                      const pct =
-                        resumenGeneral.totalVentasNetas > 0
-                          ? (
-                              (m.total / resumenGeneral.totalVentasNetas) *
-                              100
-                            ).toFixed(1)
-                          : "0.0";
-                      return (
-                        <tr key={idx} className="hover:bg-gray-50">
-                          <td className="py-2.5 px-3 font-semibold text-gray-800 flex items-center gap-2">
-                            {m.tipoPago?.toUpperCase().includes("EFECTIVO") ? (
-                              <DollarSign size={16} className="text-green-600" />
-                            ) : m.tipoPago?.toUpperCase().includes("QR") ? (
-                              <QrCode size={16} className="text-blue-600" />
-                            ) : (
-                              <Shield size={16} className="text-purple-600" />
-                            )}
-                            {m.tipoPago}
-                          </td>
-                          <td className="py-2.5 px-3 text-center text-gray-600">
-                            {m.cantidadVentas}
-                          </td>
-                          <td className="py-2.5 px-3 text-right font-bold text-gray-900">
-                            Bs {m.total.toFixed(2)}
-                          </td>
-                          <td className="py-2.5 px-3 text-right text-xs text-gray-500 font-medium">
-                            {pct}%
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
+                  <tr className="hover:bg-gray-50">
+                    <td className="py-2.5 px-3 font-medium text-gray-700">
+                      Venta bruta
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-gray-900">
+                      Bs {resumenGeneral.totalVentasBrutas.toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-gray-50">
+                    <td className="py-2.5 px-3 font-medium text-gray-700">
+                      Descuentos otorgados
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-red-600">
+                      {resumenGeneral.totalDescuentos > 0
+                        ? `-Bs ${resumenGeneral.totalDescuentos.toFixed(2)}`
+                        : "Bs 0.00"}
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 bg-blue-50/40">
+                    <td className="py-2.5 px-3 font-bold text-blue-900">
+                      Venta neta
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-bold text-blue-900 text-base">
+                      Bs {resumenGeneral.totalVentasNetas.toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-gray-50">
+                    <td className="py-2.5 px-3 font-medium text-gray-700">
+                      Capital / costo de productos vendidos
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-slate-800">
+                      Bs {resumenGeneral.totalCapital.toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-gray-50 bg-emerald-50">
+                    <td className="py-2.5 px-3 font-extrabold text-emerald-800">
+                      UTILIDAD BRUTA ESTIMADA
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-extrabold text-emerald-700 text-base">
+                      Bs {resumenGeneral.utilidadEstimada.toFixed(2)}
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          {/* ========================================================= */}
-          {/* SECCIÓN 4: OBSERVACIONES Y CONCLUSIÓN */}
-          {/* ========================================================= */}
-          <div className="bg-gradient-to-r from-blue-50/70 to-slate-50 border border-blue-200 rounded-xl p-5 shadow-sm">
-            <h3 className="text-sm font-bold text-blue-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <Info size={18} className="text-blue-700" />
-              5. Observaciones y Conclusión Financiera
-            </h3>
-            <div className="text-xs text-gray-700 space-y-2 leading-relaxed">
-              <p>
-                Durante el período informado del{" "}
-                <span className="font-semibold">
-                  {data.fechaInicio || fechaIni}
-                </span>{" "}
-                al{" "}
-                <span className="font-semibold">{data.fechaFin || fechaFin}</span>
-                , Farmacia registró{" "}
-                <span className="font-semibold">
-                  {resumenGeneral.cantidadVentas} ventas
-                </span>
-                . Las ventas netas alcanzaron{" "}
-                <span className="font-bold text-blue-800">
-                  Bs {resumenGeneral.totalVentasNetas.toFixed(2)}
-                </span>{" "}
-                y el sistema reportó una utilidad bruta estimada de{" "}
-                <span className="font-bold text-emerald-700">
-                  Bs {resumenGeneral.utilidadEstimada.toFixed(2)}
-                </span>{" "}
-                sobre un costo de adquisición (capital) de{" "}
-                <span className="font-bold text-slate-800">
-                  Bs {resumenGeneral.totalCapital.toFixed(2)}
-                </span>
-                .
-              </p>
-              <p>
-                Se mantiene el control independiente por área para particulares y
-                convenios institucionales (
-                {listaSeguros
-                  .filter((s) => s.esSeguro)
-                  .map((s) => s.nombre)
-                  .join(", ") || "Seguros"}
-                ), registrando el costo de adquisición de los productos vendidos,
-                descuentos otorgados, ganancia neta y cuentas pendientes de cobro a
-                seguros por un total de{" "}
-                <span className="font-bold text-purple-700">
-                  Bs {resumenGeneral.cuentasPorCobrarSeguros.toFixed(2)}
-                </span>
-                .
-              </p>
-              <p>
-                Observación de liquidación: Se registra Efectivo en caja por{" "}
-                <span className="font-semibold text-green-700">
-                  Bs {totalEfectivo.toFixed(2)}
-                </span>{" "}
-                y transferencias QR por{" "}
-                <span className="font-semibold text-blue-700">
-                  Bs {totalQR.toFixed(2)}
-                </span>
-                {totalCreditoConvenio > 0 && (
-                  <span>
-                    , sumado a Crédito Convenio por{" "}
-                    <span className="font-semibold text-purple-700">
-                      Bs {totalCreditoConvenio.toFixed(2)}
-                    </span>
-                  </span>
-                )}
-                . Se recomienda verificar los comprobantes físicos y arqueo diario.
-              </p>
-            </div>
-          </div>
+
 
           {/* ========================================================= */}
           {/* SECCIÓN 5: LISTADO DE VENTAS CONCILIADAS (PAGINADA) */}
